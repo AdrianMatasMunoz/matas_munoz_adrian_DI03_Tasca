@@ -2,6 +2,11 @@ package cat.paucasesnovescifp.alarma.timer;
 
 import java.io.Serializable;
 import javax.swing.JLabel;
+import java.awt.Graphics;
+import static java.lang.Thread.sleep;
+import java.time.LocalTime;
+import javax.swing.event.AncestorEvent;
+import javax.swing.event.AncestorListener;
 
 public class TimerComponent extends JLabel implements Serializable {
     private boolean use12HourFormat;
@@ -9,6 +14,11 @@ public class TimerComponent extends JLabel implements Serializable {
     private int alarmaMinuts;
     private int alarmaHores;
     private String alarmaMissatge;
+    
+    private int curMinuts;
+    private int curHores;
+    private final Thread updateThread;
+    private boolean shouldStopThread;
 
     /**
      * Get the value of alarmaMissatge
@@ -78,7 +88,7 @@ public class TimerComponent extends JLabel implements Serializable {
      *
      * @return the value of alarmEnabled
      */
-    public boolean isAlarmEnabled() {
+    public boolean getAlarmEnabled() {
         return alarmEnabled;
     }
 
@@ -97,7 +107,7 @@ public class TimerComponent extends JLabel implements Serializable {
      *
      * @return the value of use12HourFormat
      */
-    public boolean isUse12HourFormat() {
+    public boolean getUse12HourFormat() {
         return use12HourFormat;
     }
 
@@ -111,20 +121,62 @@ public class TimerComponent extends JLabel implements Serializable {
     }
 
     public TimerComponent() {
-        this.use12HourFormat = false;
-        this.alarmEnabled = false;
-        this.alarmaMinuts = 0;
-        this.alarmaHores = 0;
-        this.alarmaMissatge = "Missatge d'alarma.";
+        use12HourFormat = false;
+        alarmEnabled = false;
+        alarmaMinuts = 0;
+        alarmaHores = 0;
+        alarmaMissatge = "Missatge d'alarma.";
+        shouldStopThread = false;
         super();
         setText(fancifyInt(alarmaHores)+":"+fancifyInt(alarmaMinuts));
+        
+        updateThread = new Thread(() -> {
+            try {
+                while (!shouldStopThread) {
+                    LocalTime curTime = LocalTime.now();
+                    if (curTime.getHour() > curHores || curTime.getMinute() > curMinuts) {
+                        curHores = curTime.getHour();
+                        curMinuts = curTime.getMinute();
+                        this.setText(getTimeString(use12HourFormat, curHores, curMinuts));
+                    }
+                    sleep(1000);
+                }
+            } catch (InterruptedException ex) {
+                ex.printStackTrace();
+            }
+        });
+        updateThread.start();
+        
+        this.addAncestorListener(new AncestorListener() {
+            @Override
+            public void ancestorMoved(AncestorEvent event) {}
+            @Override
+            public void ancestorAdded(AncestorEvent event) {}
+            
+            @Override
+            public void ancestorRemoved(AncestorEvent event) {
+                shouldStopThread = true;
+            }
+        });
     }
     
-    private String fancifyInt(int x) {
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+    }
+    
+    public static String fancifyInt(int x) {
         String strX = String.valueOf(x);
         if(strX.length() < 2) {
             strX = "0"+strX;
         }
         return strX;
+    }
+    
+    public static String getTimeString(boolean use12HourFormat, int hores, int minuts) {
+        if(use12HourFormat) {
+            return String.valueOf(hores%12)+":"+fancifyInt(minuts)+((hores%12==hores) ? "am" : "pm");
+        }
+        return String.valueOf(hores)+":"+fancifyInt(minuts);
     }
 }

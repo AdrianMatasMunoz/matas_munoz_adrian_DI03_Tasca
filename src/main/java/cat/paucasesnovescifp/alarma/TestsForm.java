@@ -1,5 +1,7 @@
 package cat.paucasesnovescifp.alarma;
 
+import cat.paucasesnovescifp.alarma.timer.TimerComponent;
+
 public class TestsForm extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TestsForm.class.getName());
@@ -9,6 +11,15 @@ public class TestsForm extends javax.swing.JFrame {
      */
     public TestsForm() {
         initComponents();
+        updateAlarm();
+    }
+    
+    public final void updateAlarm() {
+        jLabel1.setText(
+            timerComponent1.getAlarmEnabled() ?
+            "Alarma programada per les "+TimerComponent.getTimeString(timerComponent1.getUse12HourFormat(), timerComponent1.getAlarmaHores(), timerComponent1.getAlarmaMinuts()) :
+            "Alarma desactivada"
+        );
     }
 
     /**
@@ -21,30 +32,58 @@ public class TestsForm extends javax.swing.JFrame {
     private void initComponents() {
 
         timerComponent1 = new cat.paucasesnovescifp.alarma.timer.TimerComponent();
+        jLabel1 = new javax.swing.JLabel();
+        jMenuBar1 = new javax.swing.JMenuBar();
+        jMenu1 = new javax.swing.JMenu();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
-        timerComponent1.setText("timerComponent1");
+        timerComponent1.setFont(new java.awt.Font("MS Gothic", 0, 36)); // NOI18N
+        timerComponent1.setUse12HourFormat(true);
+
+        jLabel1.setText("Alarma programada per les 00:00h");
+        jLabel1.setName(""); // NOI18N
+
+        jMenu1.setText("Configurar Alarma");
+        jMenu1.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jMenu1MouseClicked(evt);
+            }
+        });
+        jMenuBar1.add(jMenu1);
+
+        setJMenuBar(jMenuBar1);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(152, Short.MAX_VALUE)
-                .addComponent(timerComponent1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(150, 150, 150))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap(114, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jLabel1)
+                        .addGap(106, 106, 106))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(timerComponent1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(150, 150, 150))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(131, 131, 131)
+                .addGap(97, 97, 97)
+                .addComponent(jLabel1)
+                .addGap(18, 18, 18)
                 .addComponent(timerComponent1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(153, Short.MAX_VALUE))
+                .addContainerGap(109, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jMenu1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jMenu1MouseClicked
+        
+    }//GEN-LAST:event_jMenu1MouseClicked
     
     /**
      * @param args the command line arguments
@@ -71,6 +110,9 @@ public class TestsForm extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> new TestsForm().setVisible(true));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JMenu jMenu1;
+    private javax.swing.JMenuBar jMenuBar1;
     private cat.paucasesnovescifp.alarma.timer.TimerComponent timerComponent1;
     // End of variables declaration//GEN-END:variables
 }
