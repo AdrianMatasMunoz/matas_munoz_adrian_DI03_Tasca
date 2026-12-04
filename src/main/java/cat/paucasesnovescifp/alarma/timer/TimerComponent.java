@@ -7,6 +7,7 @@ import static java.lang.Thread.sleep;
 import java.time.LocalTime;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
+import static javax.swing.JOptionPane.showMessageDialog;
 
 public class TimerComponent extends JLabel implements Serializable {
     private boolean use12HourFormat;
@@ -138,6 +139,10 @@ public class TimerComponent extends JLabel implements Serializable {
                         curHores = curTime.getHour();
                         curMinuts = curTime.getMinute();
                         this.setText(getTimeString(use12HourFormat, curHores, curMinuts));
+                        
+                        if(alarmEnabled && curHores == alarmaHores && curMinuts == alarmaMinuts) {
+                            showMessageDialog(null, "["+getTimeString(use12HourFormat, alarmaHores, alarmaMinuts)+"] "+alarmaMissatge);
+                        }
                     }
                     sleep(1000);
                 }
@@ -178,5 +183,9 @@ public class TimerComponent extends JLabel implements Serializable {
             return String.valueOf(hores%12)+":"+fancifyInt(minuts)+((hores%12==hores) ? "am" : "pm");
         }
         return String.valueOf(hores)+":"+fancifyInt(minuts);
+    }
+    
+    public void updateTimerText() {
+        this.setText(getTimeString(use12HourFormat, curHores, curMinuts));
     }
 }
